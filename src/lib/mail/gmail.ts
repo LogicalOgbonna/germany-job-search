@@ -4,7 +4,8 @@ import { plain } from "../connectors";
 import type { MailClient, RawMail } from "./types";
 
 // Read-only by construction: this is the only scope ever requested, and every
-// mailbox request below is a GET.
+// mailbox request below is a GET. Sending lives apart, in gmail-send.ts, with its own
+// send-only token; nothing in this module or the JobDesk app can send.
 export const gmailScope = "https://www.googleapis.com/auth/gmail.readonly";
 const authEndpoint = "https://accounts.google.com/o/oauth2/v2/auth";
 const tokenEndpoint = "https://oauth2.googleapis.com/token";
@@ -21,9 +22,12 @@ export type StoredToken = {
   email: string;
   connectedAt: string;
 };
-export async function readToken(): Promise<StoredToken | null> {
+// `path` is for the gmail CLI's other accounts and its send-only tokens (gmail-send.ts).
+export async function readToken(
+  path = tokenFile(),
+): Promise<StoredToken | null> {
   try {
-    const token = JSON.parse(await readFile(tokenFile(), "utf8"));
+    const token = JSON.parse(await readFile(path, "utf8"));
     return typeof token?.refreshToken === "string" &&
       typeof token.email === "string"
       ? {
@@ -36,8 +40,10 @@ export async function readToken(): Promise<StoredToken | null> {
     return null;
   }
 }
-export async function writeToken(token: StoredToken): Promise<void> {
-  const path = tokenFile();
+export async function writeToken(
+  token: StoredToken,
+  path = tokenFile(),
+): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   // A fresh file, so the mode holds even when an older token file was readable by others.
   const draft = `${path}.${process.pid}.tmp`;

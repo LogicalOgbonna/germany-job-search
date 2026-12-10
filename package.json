@@ -32,6 +32,7 @@
     "linkedin:resolve": "tsx scripts/linkedin-resolve.ts",
     "linkedin:connect": "tsx scripts/linkedin-connect.ts",
     "linkedin:sync": "tsx scripts/linkedin-sync.ts",
+    "gmail": "tsx scripts/gmail-cli.ts",
     "db:backup": "node scripts/db-backup.mjs"
   },
   "dependencies": {

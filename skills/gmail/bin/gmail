@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs JobDesk's read-only gmail CLI (scripts/gmail-cli.ts) from any folder.
+# The repo holds the tokens (.data/) and the Google client keys (.env); JobDesk itself
+# does not need to be running.
+set -e
+here=$(dirname "$(realpath "$0")")
+repo=${JOBDESK_REPO:-$(cd "$here/../../.." && pwd)}
+if ! command -v node >/dev/null 2>&1; then
+  latest=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
+  [ -n "$latest" ] && PATH="$latest:$PATH"
+fi
+export CALLER_CWD="$PWD"
+cd "$repo"
+exec ./node_modules/.bin/tsx scripts/gmail-cli.ts "$@"
